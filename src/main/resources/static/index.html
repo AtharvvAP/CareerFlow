@@ -1589,6 +1589,11 @@
                 throw new Error("Application not found");
             }
 
+            if (response.status === 400) {
+                const errors = await response.json();
+                throw new Error(Object.values(errors).join(", "));
+            }
+
             if (!response.ok) {
                 throw new Error("Failed to save application");
             }
