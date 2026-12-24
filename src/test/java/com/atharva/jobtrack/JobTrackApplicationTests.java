@@ -17,6 +17,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import org.springframework.http.MediaType;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 class JobTrackApplicationTests {
@@ -69,5 +71,39 @@ class JobTrackApplicationTests {
                     }
                     """))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void updateApplicationShouldReturnUpdatedApplication() throws Exception {
+
+        mockMvc.perform(put("/api/applications/5")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                    {
+                        "company": "Google",
+                        "role": "Java Developer",
+                        "status": "Interview",
+                        "date": "2026-12-23"
+                    }
+                    """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.company").value("Google"))
+                .andExpect(jsonPath("$.status").value("Interview"));
+    }
+
+    @Test
+    void updateApplicationWithInvalidIdShouldReturnNotFound() throws Exception {
+
+        mockMvc.perform(put("/api/applications/999999")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                    {
+                        "company": "Google",
+                        "role": "Java Developer",
+                        "status": "Interview",
+                        "date": "2026-12-24"
+                    }
+                    """))
+                .andExpect(status().isNotFound());
     }
 }
